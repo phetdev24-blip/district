@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ລະບົບສອບເສັງ</title>
+    <!-- Google Fonts for Lao Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Noto Sans Lao', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #e63946;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-primary { background-color: #1d3557; color: white; }
+        .btn-secondary { background-color: #457b9d; color: white; }
+        .btn-success { background-color: #2a9d8f; color: white; }
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+        
+        .section { display: none; }
+        .active { display: block; }
+
+        /* Lesson Styles */
+        .qa-card {
+            background: #f8f9fa;
+            border-left: 5px solid #457b9d;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+        .qa-card h4 { color: #1d3557; margin-bottom: 8px; font-size: 18px; }
+        .qa-card ul, .qa-card ol { padding-left: 20px; margin-top: 5px; }
+
+        /* Quiz Styles */
+        .quiz-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            padding: 18px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            margin: 6px 0;
+            background: #f1f3f5;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid transparent;
+            user-select: none;
+        }
+        .option-label:hover { background: #e2e6ea; }
+
+        /* Checkmark Style */
+        .option-label input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #a0aec0;
+            border-radius: 5px;
+            margin-right: 12px;
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            background-color: #fff;
+            flex-shrink: 0;
+        }
+
+        .option-label input[type="radio"]::before {
+            content: "";
+            width: 10px;
+            height: 6px;
+            border-left: 2px solid white;
+            border-bottom: 2px solid white;
+            transform: rotate(-45deg) scale(0);
+            transition: 0.15s transform ease-in-out;
+            margin-top: -2px;
+        }
+
+        .option-label input[type="radio"]:checked {
+            background-color: #2a9d8f;
+            border-color: #2a9d8f;
+        }
+
+        .option-label input[type="radio"]:checked::before {
+            transform: rotate(-45deg) scale(1);
+        }
+
+        .option-label:has(input[type="radio"]:checked) {
+            background-color: #e6f4f1;
+            border-color: #2a9d8f;
+            font-weight: 600;
+        }
+
+        /* Instant Feedback Box */
+        .instant-explain {
+            display: none;
+            margin-top: 12px;
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-size: 15px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .explain-correct {
+            background-color: #d4edda;
+            color: #155724;
+            border-left: 5px solid #28a745;
+        }
+        .explain-incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left: 5px solid #dc3545;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        #result-box {
+            text-align: center;
+            padding: 20px;
+            background: #e8f5e9;
+            border: 2px solid #2a9d8f;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .chapter-title {
+            color: #e63946;
+            margin: 25px 0 15px 0;
+            padding-bottom: 5px;
+            border-bottom: 2px dashed #457b9d;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>ລະບົບສອບເສັງ</h1>
+        <p>ແນວທາງການເມືອງ ແລະ ກົດໝາຍວ່າດ້ວຍ ອົງການປົກຄອງທ້ອງຖິ່ນ</p>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-buttons">
+        <button class="btn btn-primary" onclick="showTab('study')">📖 ບົດຮຽນ ແລະ ຄຳຖາມ-ຄຳຕອບ</button>
+    </div>
+
+    <!-- TAB 1: STUDY MODE -->
+    <div id="study" class="section active">
+        <h2>📌 ສະຫຼຸບເນື້ອໃນບົດຮຽນຄົບຖ້ວນ</h2>
+        
+        <!-- ບົດທີ 1 -->
+        <h3 class="chapter-title">📘 ບົດທີ 1: ເປັນຫຍັງຈຶ່ງຮຽນການເມືອງ</h3>
+        
+        <div class="qa-card">
+            <h4>1. ເປັນຫຍັງຈຶ່ງຮຽນການເມືອງ?</h4>
+            <p><b>ຕອບ:</b> ເພື່ອໃຫ້ເຮົາຮູ້ ແລະ ເຂົ້າໃຈເຖິງ <b>ລະບົບການປົກຄອງຂອງປະເທດເຮົາ</b>, ຮູ້ສິດ, ພັນທະ ແລະ ທິດທາງການນຳພາປະເທດຊາດ.</p>
+        </div>
+
+        <div class="qa-card">
+            <h4>2. ການເມືອງແມ່ນຫຍັງ?</h4>
+            <p><b>ຕອບ:</b> ແມ່ນແບບແຜນ ຫຼື ຍຸດທະວິທີໃນການປົກຄອງປະເທດຂອງພັກການເມືອງທີ່ມີອຳນາດ ເພື່ອນຳພາປະເທດຊາດ.</p>
+        </div>
+
+        <div class="qa-card">
+            <h4>3. ລັດນຳໃຊ້ກົນໄກໃດໃນການບໍລິຫານປະເທດ?</h4>
+            <p><b>ຕອບ:</b></p>
+            <ul>
+                <li><b>ສະໄໝກ່ອນ (ການປົກຄອງແບບເຈົ້າຊີວິດ):</b> ນຳໃຊ້ ສິນທຳ, ທຳມະ, ສິນ 5 ຂໍ້.</li>
+                <li><b>ປັດຈຸບັນ:</b> ນຳໃຊ້ ລັດຖະທຳມະນູນ, ກົດໝາຍ, ດຳລັດ, ຄຳສັ່ງ, ແລະ ຄຳແນະນຳ.</li>
+            </ul>
+        </div>
+
+        <div class="qa-card">
+            <h4>4. ຜູ້ນຳຂັ້ນສູງຂອງປະເທດ (ປັດຈຸບັນ)</h4>
+            <ul>
+                <p><b>4.1.ປະທ່ານປະເທດ ສປປ ລາວ ແມ່ນໃຜ?</b></p>
+                   <li><b>ຕອບ:</b> ທ່ານ ທອງລຸນ ສີສຸລິດ</li>
+                <p><b>4.2.ປະທ່ານສະພາແຫຼ່ງຊາດ ປັນຈຸບັນ ແມ່ນໃຜ?</b></p>
+                   <li><b>ຕອບ:</b> ຕອບ: ່ທ່ານ ໄຊສົມພອມ ພົມວິຫານ</li>
+                <p><b>4.3.ນາຍຍົກລັດຖະມົນຕີ ແມ່ນໃຜ?</b></p>
+                   <li><b>ຕອບ:</b> ຕອບ: ທ່ານ ສອນໄຊ ສີພັນດອນ</li>
+            </ul>
+        </div>
+
+        <!-- ບົດກົດໝາຍອົງການປົກຄອງທ້ອງຖິ່ນ -->
+        <h3 class="chapter-title">📘 ກົດໝາຍວ່າດ້ວຍ ອົງການປົກຄອງທ້ອງຖິ່ນ</h3>
+
+        <div class="qa-card">
+            <h4>1.ອົງການປົກຄອງທ້ອງຖິ່ນຢູ່ ສປປ ລາວ ແບ່ງອອກເປັນຈັກຂັ້ນ?</h4>
+            <p><b>ຕອບ:</b> ແບ່ງອອກເປັນ 3 ຂັ້ນ ຄື:</p>
+            <ul>
+                <li><b>ຂັ້ນແຂວງ:</b> ມີ ແຂວງ, ນະຄອນຫຼວງ</li>
+                <li><b>ຂັ້ນເມືອງ:</b> ມີ ເມືອງ, ນະຄອນ</li>
+                <li><b>ຂັ້ນຕາແສງ:</b> ມີ ຕາແສງ</li>
+            </ul>
+        </div>
+
+        <div class="qa-card">
+            <h4>2.ອົງການປົກຄອງທ້ອງຖິ່ນ ແມ່ນຕົວແທນຂອງພາກສ່ວນໃດ?</h4>
+            <p><b>ຕອບ:</b>ຕອບ: ອົງການປົກຄອງທ້ອງຖິ່ນແມ່ນອົງການບໍລິຫານຂັ້ນທ້ອງຖິ່ນ ແລະ ເປັນ ຕົວແທນຂອງລັນຖະບານ.</p>
+        </div>
+
+        <div class="qa-card">
+            <h4>3.ອົງການປົກຄອງທ້ອງຖິ່ນ ປະກອບດ້ວຍ ຫຍັງແດ່?</h4>
+            <ul>
+                <li>ຄະນະກຳມະການປົກຄອງ ນະຄອນຫຼວງ, ແຂວງ</li>
+                <li>ຄະນະກຳມະການປົກຄອງ ເມືອງ, ນະຄອນ</li>
+                <li>ຄະນະກຳມະການປົກຄອງ ຕາແສງ</li>
+            </ul>
+        </div>
+
+        <div class="qa-card">
+            <h4>4.ພົນລະເມືອງລາວ ໝາຍເຖິງຫຍັງ?</h4>
+            <h4>4.1.ຄົນຕ່າງປະເທດ ໝາຍເຖິງຫຍັງ?</h4>
+            <h4>4.2.ຄົນຕ່າງດ້າວ ໝາຍເຖິງຫຍັງ?</h4>
+            <h4>4.3.ຄົນບໍ່ມີສັນຊາດ ໝາຍເຖິງຫຍັງ?</h4>
+            <ul>
+                <li>ຜູ້ທີ່ມີສັນຊາດລາວ ຕາມທີ່ໄດ້ກຳນົດໄວ້ໃນກົດໝາຍ ວ່າດ້ວຍສັນຊາດ.</li>
+                <li>ຜູ້ຖືສັນຊາດອື່ນ ທີ່ເຂົ້າມາດຳເນີນກິດຈະການ ຫຼື ອາໄສຢູ່ ສປປ ລາວ.</li>
+                <li>ຄົນຕ່າງປະເທດ ທີ່ໄດ້ຕັ້ງຖິ່ນຖານອາໄສຢູ່ ສປປ ລາວ ເປັນເວລາດົນນານ ແລະ ຖືບັດປະຈຳຕົວຕ່າງດ້າວ.</li>
+                <li>ຄົນບໍ່ມີສັນຊາດ: ໝາຍເຖິງ ຜູ້ທີ່ອາໄສຢູ່ ສປປ ລາວ ໂດຍບໍ່ມີສັນຊາດລາວ ແລະ ບໍ່ສາມາດຢືນຢັນໄດ້ວ່າເປັນຄົນມີສັນຊາດໃດ.</li>
+            </ul>
+        </div>
+
+        <div class="qa-card">
+            <h4>5.ເງື່ອນໄຂ້ການສ້າງຕັ້ງເມືອງ ມີຫຍັງແດ່?</h4>
+            <ul>
+                <li><b>ຕອບ: ມີເງື່ອນໄຂ້ດັ່ງນີ້:</b></li>
+                <li>ມີທີ່ຕັ້ງທາງພູມສາດ ເໝາະສົມແກ່ການປົກຄອງ</li>
+                <li>ມີເຂດທົ່ງພຽງ ຢ່າງໜ້ອຍ 30,000 ຄົນ ແລະ ເຂດພູດອຍ ຢ່າງໜ້ອຍ 20,000 ຄົນ</li>
+                <li>ມີຢ່າງໜ້ອຍ ມີສອງຕາແສງ ຂື້ນໄປ</li>
+                <li>ມີໂຄງລ່າງພື້ນຖານ ແລະ ປັດໄຈພັດທະນາເສດຖະກິດ-ສັງຄົມ</li>
+            </ul>
+        </div>
+
+        <!-- ໝວດທີ 7: ນະຄອນ -->
+        <h3 class="chapter-title">📘 7. ນະຄອນ (City)</h3>
+
+        <div class="qa-card">
+            <h4>7.1. ນະຄອນແມ່ນຫຍັງ?</h4>
+            <p><b>ນະຄອນ ແມ່ນ:</b> ເຂດການປົກຄອງຂັ້ນເມືອງ ທີ່ມີລະດັບການພັດທະນາສູງ, ກວມເອົາທັງພື້ນທີ່ຕົວເມືອງ ແລະ ຊົນນະບົດ, ພ້ອມທັງປະກອບດ້ວຍຫຼາຍຕາແສງ.</p>
+        </div>
+
+        <div class="qa-card">
+            <h4>7.2. ຈົ່ງບອກ ເງື່ອນໄຂ້ການສ້າງຕັ້ງ ນະຄອນ?</h4>
+            <ol>
+                <li>ພົນລະເມືອງ: ຢ່າງໜ້ອຍ 60,000 ຄົນ ຂຶ້ນໄປ ໃນຕົວເມືອງຢ່າງໜ້ອຍ 25,000 ຄົນ</li>
+                <li>ຄວາມໜາແໜ້ນ: ໃນເຂດຕົວເມືອງ ຢ່າງໜ້ອຍ 900 ຄົນ/ກມ²</li>
+                <li>ຕາແສງ: ຢ່າງໜ້ອຍ 2 ຕາແສງ ຂຶ້ນໄປ.</li>
+                <li>ອາຊີບ: ຊາວກະສິກອນໃນເຂດຕົວເມືອງ ບໍ່ເກີນອັດຕາສ່ວນ ທີ່ກຳນົດ.</li>
+                <li>ໂຄງລ່າງ: ພັດທະນາໃນລະດັບສູງ ແລະ ເປັນລະບົບຄົບຊຸດ.</li>
+                <li>ບ້ານ: ເປັນ ບ້ານພັດທະນາ ທັງໝົດ.</li>
+                <li>ງົບປະມານ: ສາມາດ ກຸ້ມຕົນເອງ ໄດ້ທັງລາຍຈ່າຍປົກກະຕິ ແລະ ລົງທຶນ.</li>
+            </ol>
+        </div>
+
+        <div class="qa-card">
+            <h4>7.3. ຈົ່ງບອກ ໂຄງປະກອບ ກົງຈັກນະຄອນ?</h4>
+            <ol>
+                <li><b>ມີ:</b></li>
+                <li>ຫ້ອງວ່າການນະຄອນ</li>
+                <li>ຫ້ອງການ ແລະ ອົງການລັດທຽບເທົ່າຫ້ອງການ ສ້າງຕາມຄວາມຮຽກຮ້ອງຕ້ອງການ ແລະ ຮັບຮອງໂດຍສະພາປະຊາຊົນທ້ອງຖິ່ນ.</li>
+            </ol>
+        </div>
+
+        <div class="qa-card">
+            <h4>7.4. ໂຄງປະກອບບຸກຄະລາກອນ ຄະນະກຳມະການປົກຄອງ ນະຄອນ</h4>
+            <ol>
+                <li>ປະທານຄະນະກຳມະການປົກຄອງນະຄອນ</li>
+                <li>ຮອງປະທານຄະນະກຳມະການປົກຄອງນະຄອນ</li>
+                <li>ກຳມະການ ຫົວໜ້າຫ້ອງວ່າການ, ຫົວໜ້າຫ້ອງການ ແລະ ຫົວໜ້າອົງການລັດທຽບເທົ່າຫ້ອງການ</li>
+            </ol>
+        </div>
+
+        <div class="qa-card">
+            <h4>7.5.ແມ່ນໃຜແຕ່ງຕັ້ງ, ຍົກຍາຍ ຫຼຶ ປົດຕໍາແໜ່ງ ປະທານຄະນະກໍາມະການ ປົກຄອງນະຄອນ</h4>
+            <p><b>ຕອບ:</b> ປະທານຄະນະກຳມະການປົກຄອງນະຄອນ ຖືກແຕ່ງຕັ້ງ, ຍົກຍ້າຍ ຫຼື ປົດຕຳແໜ່ງ ໂດຍ ປະທານຄະນະກຳມະການປົກຄອງນະຄອນຫຼວງ, 
+           ແຂວງ ພາຍຫຼັງສະພາປະຊາຊົນທ້ອງຖິ່ນຮັບເອົາ</p>
+        </div>
+
+        <div class="qa-card">
+            <h4>7.6. ຮອງປະທານປົກຄອງນະຄອນ ຖຶກແຕ່ງຕັ້ງ ຍຸບຍ້າຍ ຫຼື ປົດຕໍາແໜ່ງ ໂດຍ ແມ່ນໃຜ?</h4>
+            <p><b>ຕອບ:</b> ຮອງປະທານຄະນະກໍາມະການປົກຄອງນະຄອນ ຖືກແຕ່ງຕັ້ງ, ຍົກຍ້າຍ ຫຼື ປົດ ຕໍາແໜ່ງໂດຍ 
+       ປະທານຄະນະກໍາມະການປົກຄອງ ນະຄອນຫຼວງ, ແຂວງ ຕາມການສະເໜີຂອງ ປະທານຄະນະການປົກຄອງ ນະຄອນ</p>
+        </div>
+
+        <div class="qa-card">
+            <h4>7.7. ຈົງອະທິບາຍ ລາຍລະອຽດກ່ຽວກັບ ອາຍຸການຂອງປະທານຄະນະກໍາມະປົກຄອງນະຄອນ</h4>
+            <ul>
+                <li><b>ປະທານຄະນະກໍາມະການປົກຄອງນະຄອນ </b>ໃນໄລຍະການດຳລົງຕຳແໜ່ງ 5 ປີ ບໍ່ເກີນ 2 ສະໄໝຕິດຕໍ່ກັນ </li>
+                <li><b>ໃນກໍລະນີໝົດອາຍຸການແລ້ວ:</b> ໝົດອາຍຸແຕ່ຍัງບໍ່ມີຜູ້ໃໝ່: ໃຫ້ຜູ້ເກົ່າສືບຕໍ່ປະຕິບັດໜ້າທີ່</li>
+                <li><b>ກໍານົດເວລາແຕ່ງຕັ້ງຜູ້ໃໝ່:</b> ໃຫ້ແລ້ວສຳເລັດພາຍໃນ 90 ວັນ</li>
+            </ul>
+        </div>
+
+        <!-- ໝວດທີ 8: ຕາແສງ (ຕື່ມໃໝ່) -->
+        <h3 class="chapter-title">📘 8. ຕາແສງ</h3>
+
+        <div class="qa-card">
+            <h4>8.1. ຕາແສງແມ່ນຫຍັງ?</h4>
+            <ul>
+                <li><b>ຕາແສງ:</b> ແມ່ນ ອົງການປົກຄອງທ້ອງຖິ່ນຂັ້ນພື້ນຖານ ທີ່ຢູ່ລຸ່ມເມືອງ,ນະຄອນ ແລະ ຢູ່ເໜືອຂັ້ນບ້ານ.</li>
+            </ul>
+        </div>
+        <div class="qa-card">
+            <h4>8.2. ຈົ່ງໃຫ້ຄວາມໝາຍຂອງ ບ້ານ</h4>
+            <ul>
+                <li><b>ບ້ານ:</b> ແມ່ນ ການຈັດຕັ້ງຊຸມຊົນ ຫຼາຍຄອບຄົວ ທີ່ມີເຂດນ້ຳ-ດິນ ໃຫ້ລັດມອບສິດປົກປັກຮັກສາ ພັດທະນາ ແລະ ນໍາໃຊ້.</li>
+            </ul>
+        </div>
+
+        <div class="qa-card">
+            <h4>8.3. ຈົ່ງບອກເງື່ອນໄຂ ໃສການສ້າງຕັ້ງຕາແສງ </h4>
+            <ol>
+                <li>ມີທີ່ຕັ້ງດ້ານພູມສາດທີ່ເໝາະສົມແກ່ປະຊາຊົນ.</li>
+                    <ul>
+                        <li>ຢູ່ເມືອງ: ຢ່າງໜ້ອຍ 14,000 ຄົນ</li>
+                        <li>ເຂດທົ່ງພຽງ: ຢ່າງໜ້ອຍ 70,000 ຄົນ</li>
+                        <li>ເຂດພູດອຍ: ຢ່າງໜ້ອຍ 2,800,000 ຄົນ</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+        <div class="qa-card">
+            <h4>8.4. ໂຄງປະກອບກົງຈັກຂອງຕາແສງມີຫຍັງແດ່? </h4>
+            <ol>
+                    <ul>
+                        <li>1 ວຽກງານບໍລິຫານປົກຄອງ</li>
+                        <li>2 ວຽກງານພັກ - ອົງການຈັດຕັ້ງມະຫາຊົນ</li>
+                        <li>3 ວຽກງານເສດຖະກິດ-ການເງິນ</li>
+                        <li>4 ວຽກງານວັດທະນະທຳ-ສັງຄົມ</li>
+                        <li>5 ວຽກງານປ້ອງກັນຊາດ-ປ້ອງກັນຄວາມສະຫງົບ</li>
+                        
+                    </ul>
+                </li>
+            </ol>
+        </div>
+        <div class="qa-card">
+            <h4>8.5. ໂຄງປະກອບບຸກຄະລາກອນຂອງຕາແສງຫຍັງແດ່? </h4>
+            <ol>
+                    <ul>
+                        <li>1 ປະທານຄະນະກຳມະການປົກຄອງຕາແສງ</li>
+                        <li>2 ຮອງປະທານຄະນະກຳມະການປົກຄອງຕາແສງ</li>
+                        <li>3 ກຳມະການ ທີ່ເປັນຫົວໜ້າໜ່ວຍງານຕ່າງໆ</li>
+                        
+                    </ul>
+                </li>
+            </ol>
+        </div>
+        <div class="qa-card">
+            <h4>9.ປະທານຄະນະກໍາມະການປົກຄອງຕາແສງ ຖືກແຕ່ງຕັ້ງ, ຍົກຍ້າຍ ຫຼື ປົດຕໍາແໜ່ງ ໂດຍແມ່ນໃຜ?</h4>
+            <ul>
+                <li><b>ປະທານຄະນະກຳມະການປົກຄອງຕາແສງ:</b> ແມ່ນ ຖືກແຕ່ງຕັ້ງ, ຍົກຍ້າຍ ຫຼື ປົດຕຳແໜ່ງໂດຍ ປະທານຄະນະກຳມະການປົກຄອງເມືອງ, ນະຄອນ ພາຍຫຼັງໄດ້ຮັບການເຫັນດີຈາກ ປະທານຄະນະກຳມະການປົກຄອງຂັ້ນແຂວງ.</li>
+            </ul>
+        </div>
+        <div class="qa-card">
+            <h4>9.1.ແຕ່ງຕັ້ງ, ຍົກຍ້າຍ ຫຼື ປົດຕໍາແໜ່ງ ຮອງປະທານຄະນະກໍາມະການປົກຄອງຕາແສງ ໂດຍແມ່ນໃຜ?</h4>
+            <ul>
+                <li><b>ຮອງປະທານຄະນະກຳມະການປົກຄອງຕາແສງ:</b> ຖືກແຕ່ງຕັ້ງ, ຍົກຍ້າຍ ຫຼື ປົດຕຳແໜ່ງໂດຍ ປະທານຄະນະກຳມະການປົກຄອງເມືອງ, ນະຄອນ ຕາມການສະເໜີຂອງປະທານຄະນະກຳມະການປົກຄອງຕາແສງ.</li>
+            </ul>
+        </div>
+        <div class="qa-card">
+            <h4>9.2.ຫົວໜ້າໜ່ວຍງານ ຖືກແຕ່ງຕັ້ງ, ຍົກຍ້າຍ ຫຼື ປົດຕໍາແໜ່ງໂດຍ?</h4>
+            <ul>
+                <li><b>ຫົວໜ້າໜ່ວຍງານ:</b>  ຖືກແຕ່ງຕັ້ງ, ຍົກຍ້າຍ ຫຼື ປົດຕຳແໜ່ງໂດຍ ປະທານຄະນະກຳມະການປົກຄອງຕາແສງ ພາຍຫຼັງໄດ້ຮັບການເຫັນດີຈາກ ປະທານຄະນະກຳມະການປົກຄອງເມືອງ, ນະຄອນ.</li>
+            </ul>
+        </div>
+        <div class="qa-card">
+            <h4>9.3. ຈົ່ງອະທິບາຍກ່ຽວກັບ ອາຍຸການຂອງ ປະທານຄະນະກໍາມະການປົກຄອງຕາແສງ</h4>
+            <ul>
+                <li><b>ປະທານຄະນະກໍາມະການປົກຄອງນຕາແສງ </b>ໃນໄລຍະການດຳລົງຕຳແໜ່ງ 5 ປີ ບໍ່ເກີນ 2 ສະໄໝຕິດຕໍ່ກັນ </li>
+                <li><b>ໃນກໍລະນີໝົດອາຍຸການແລ້ວ:</b> ໝົດອາຍຸແຕ່ຍัງບໍ່ມີຜູ້ໃໝ່: ໃຫ້ຜູ້ເກົ່າສືບຕໍ່ປະຕິບັດໜ້າທີ່</li>
+                <li><b>ກໍານົດເວລາແຕ່ງຕັ້ງຜູ້ໃໝ່:</b> ໃຫ້ແລ້ວສຳເລັດພາຍໃນ 90 ວັນ</li>
+            </ul>
+        </div>
+        <div class="qa-card">
+            <h4>9.4.ຕາແສງ ຖືກສ້າງຕັ້ງ, ໂຮມເຂົ້າ ຫຼື ຍຸບເລີກ ແລະ ກໍານົດເຂດແດນ ໂດຍແມ່ນໃຜ?</h4>
+            <ul>
+                <li>ໂດຍ ຄະນະກຳມະການປົກຄອງຂັ້ນແຂວງ ພາຍຫຼັງສະພາປະຊາຊົນທ້ອງຖິ່ນຮັບຮອງ.</li>
+            </ul>
+        </div>
+    </div>
+ </div>
+</body>
+</html>
